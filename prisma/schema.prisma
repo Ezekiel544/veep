@@ -1,0 +1,154 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  name           String
+  passwordHash   String
+  role           String   @default("CANDIDATE")
+  status         String   @default("PENDING")
+  bio            String?
+  skills         String[] @default([])
+  certifications String[] @default([])
+  cvUrl          String?
+  departmentId   String?
+  companyId      String?
+  trustScore     Float    @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  department     Department?         @relation(fields: [departmentId], references: [id])
+  company        Company?            @relation(fields: [companyId], references: [id])
+  sessions       Session[]
+  assignedTasks  Task[]              @relation("TaskAssignee")
+  createdTasks   Task[]              @relation("TaskCreator")
+  messages       Message[]
+  evidence       Evidence[]
+  metrics        PerformanceMetric[]
+  employer       Employer?
+  notifications  Notification[]
+}
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+model Company {
+  id          String       @id @default(cuid())
+  name        String
+  industry    String
+  description String?
+  color       String       @default("#6366f1")
+  users       User[]
+  departments Department[]
+  projects    Project[]
+}
+model Department {
+  id          String     @id @default(cuid())
+  name        String
+  icon        String     @default("🏢")
+  color       String     @default("#6366f1")
+  companyId   String?
+  company     Company?   @relation(fields: [companyId], references: [id])
+  users       User[]
+  projects    Project[]
+}
+model Project {
+  id           String     @id @default(cuid())
+  name         String
+  description  String?
+  status       String     @default("ACTIVE")
+  departmentId String
+  companyId    String?
+  createdAt    DateTime   @default(now())
+  department   Department @relation(fields: [departmentId], references: [id])
+  company      Company?   @relation(fields: [companyId], references: [id])
+  tasks        Task[]
+  evidence     Evidence[]
+}
+model Task {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  brief       String?
+  status      String    @default("ASSIGNED")
+  priority    String    @default("MEDIUM")
+  type        String    @default("GENERAL")
+  projectId   String
+  assigneeId  String?
+  creatorId   String
+  score       Int?
+  feedback    String?
+  submittedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assignee    User?     @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  creator     User      @relation("TaskCreator", fields: [creatorId], references: [id])
+  messages    Message[]
+  evidence    Evidence[]
+}
+model Message {
+  id        String   @id @default(cuid())
+  taskId    String
+  userId    String?
+  role      String
+  content   String
+  sender    String?
+  createdAt DateTime @default(now())
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user      User?    @relation(fields: [userId], references: [id])
+}
+model Evidence {
+  id          String   @id @default(cuid())
+  type        String
+  title       String
+  description String?
+  userId      String
+  projectId   String?
+  taskId      String?
+  hash        String?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id])
+  project     Project? @relation(fields: [projectId], references: [id])
+  task        Task?    @relation(fields: [taskId], references: [id])
+}
+model PerformanceMetric {
+  id             String   @id @default(cuid())
+  userId         String
+  tasksCompleted Int      @default(0)
+  avgRating      Float    @default(0)
+  trustScore     Float    @default(0)
+  period         String
+  createdAt      DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [id])
+  @@unique([userId, period])
+}
+model Employer {
+  id       String  @id @default(cuid())
+  userId   String  @unique
+  company  String
+  industry String?
+  verified Boolean @default(false)
+  user     User    @relation(fields: [userId], references: [id])
+}
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  type      String   @default("INFO")
+  read      Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
