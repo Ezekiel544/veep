@@ -541,3 +541,80 @@ textarea.field {
     grid-template-columns: 1fr;
   }
 }
+
+/* --- Authenticated app shell (sidebar + main): the sidebar was fixed at
+   220px with no mobile fallback, permanently overlapping the content on
+   small screens. Below 900px it becomes an off-canvas drawer opened by a
+   hamburger button in a slim mobile topbar; main content goes full width
+   with room at the top for that topbar. --- */
+.app-topbar-mobile {
+  display: none;
+}
+.app-sidebar-overlay {
+  display: none;
+}
+.app-sidebar {
+  width: 220px;
+  background: #04040a;
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 300;
+  transition: transform 0.25s ease;
+}
+.app-main {
+  margin-left: 220px;
+  flex: 1;
+  min-height: 100vh;
+  padding: 32px 36px;
+}
+.app-sidebar-close {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .app-topbar-mobile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 56px;
+    padding: 0 16px;
+    background: rgba(4, 4, 10, 0.97);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    z-index: 250;
+  }
+  .app-sidebar {
+    transform: translateX(-100%);
+    width: 82%;
+    max-width: 300px;
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+  }
+  .app-sidebar.open {
+    transform: translateX(0);
+  }
+  .app-sidebar-overlay.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 290;
+  }
+  .app-main {
+    margin-left: 0;
+    padding: 76px 16px 32px;
+  }
+  .app-sidebar-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

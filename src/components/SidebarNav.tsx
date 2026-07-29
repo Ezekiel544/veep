@@ -3,7 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-export default function SidebarNav({ items }: { items: [string, string, string][] }) {
+export default function SidebarNav({
+  items,
+  onNavigate,
+}: {
+  items: [string, string, string][];
+  onNavigate?: () => void;
+}) {
   const path = usePathname();
 
   return (
@@ -14,6 +20,7 @@ export default function SidebarNav({ items }: { items: [string, string, string][
           <Link
             key={label}
             href={href}
+            onClick={onNavigate}
             style={{
               display: 'flex',
               alignItems: 'center',
